@@ -16,15 +16,20 @@ yarn add @khafagaa/react-native-sheet-pro
 
 ### Dependencies
 
-Make sure you have these peer dependencies installed:
+Your React Native app must install these itself. They are optional peer dependencies, so npm and yarn neither add them nor warn when one is missing:
 
 ```bash
 # npm
-npm install react-native-gesture-handler react-native-reanimated @react-native-community/blur
+npm install react-native-gesture-handler react-native-reanimated
 
 # or yarn
-yarn add react-native-gesture-handler react-native-reanimated @react-native-community/blur
+yarn add react-native-gesture-handler react-native-reanimated
 ```
+
+Add these only for the features that use them:
+
+- `@react-native-community/blur` for `blur: true`. Without it the plain dark backdrop is used.
+- `react-native-safe-area-context` for `useSheetInsets`. Without it the insets are 0.
 
 ### React Native & Reanimated Compatibility
 
@@ -384,7 +389,43 @@ The `sheetEnums` prop enables validation that helps catch configuration errors e
 {
   disablePan?: boolean;  // Disable swipe-to-close (default: false)
   blur?: boolean;        // Use blur backdrop (default: false)
+  animated?: boolean;    // Slide in and out (default: false)
+  avoidKeyboard?: boolean; // Lift the content above the keyboard (default: false)
 }
+```
+
+`disablePan` locks the sheet: no drag, no backdrop tap and no Android back. To lock or unlock a `Sheet` that is already open, call `show()` on its ref again with the new `disablePanGestureHandler`. Pass the other options again too: each `show()` replaces them all, so leaving out `avoidKeyboard` turns it off.
+
+### Drag From the Header Only
+
+By default the whole sheet drags. If the content scrolls, wrap the header in `SheetDragHandle`: only the header drags then, and the content scrolls freely.
+
+```tsx
+import {SheetDragHandle} from '@khafagaa/react-native-sheet-pro';
+
+const FormSheet = () => (
+  <View style={styles.container}>
+    <View style={styles.content}>
+      <SheetDragHandle>
+        <Text style={styles.title}>Title</Text>
+      </SheetDragHandle>
+      <ScrollView>{/* ... */}</ScrollView>
+    </View>
+  </View>
+);
+```
+
+### Keyboard and Safe Area
+
+Set `avoidKeyboard: true` for sheets with inputs. Let the content shrink (`flexShrink: 1`) so a tall form still fits above the keyboard. To keep it below the status bar, add `paddingTop: top` (from `useSheetInsets`) to the outer container.
+
+`useSheetInsets` gives the safe area insets for padding inside the sheet. Its `bottom` is 0 while the sheet is above the keyboard:
+
+```tsx
+import {useSheetInsets} from '@khafagaa/react-native-sheet-pro';
+
+const {bottom} = useSheetInsets();
+<View style={[styles.content, {paddingBottom: 16 + bottom}]} />;
 ```
 
 ### Sheet Listeners
@@ -443,6 +484,8 @@ import {
   SheetHandler,
   SheetHandlerRef,
   Sheet,
+  SheetDragHandle,
+  useSheetInsets,
 
   // Factory (for advanced usage)
   createSheetLibrary,
@@ -453,6 +496,7 @@ import {
 
   // Types
   SheetConfig,
+  SheetShowOptions,
   CurrentSheetState,
   SheetHandlerRefType,
   SheetProviderProps,

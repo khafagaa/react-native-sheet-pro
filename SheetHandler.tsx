@@ -168,6 +168,12 @@ const SheetHandler = <T extends string | number = string>(
         ? false
         : (sheetProps?.disablePanGestureHandler ?? config?.disablePan ?? false),
       blur: isToast ? false : (sheetProps?.blur ?? config?.blur ?? false),
+      animated: isToast
+        ? false
+        : (sheetProps?.animated ?? config?.animated ?? false),
+      avoidKeyboard: isToast
+        ? false
+        : (sheetProps?.avoidKeyboard ?? config?.avoidKeyboard ?? false),
     });
   };
 

@@ -3,6 +3,17 @@ import React from 'react';
 export type SheetConfig = {
   disablePan?: boolean;
   blur?: boolean;
+  // Slide in and out instead of appearing at once
+  animated?: boolean;
+  // Lift the content above the keyboard
+  avoidKeyboard?: boolean;
+};
+
+export type SheetShowOptions = {
+  disablePanGestureHandler?: boolean;
+  blur?: boolean;
+  animated?: boolean;
+  avoidKeyboard?: boolean;
 };
 
 export interface CurrentSheetState<T extends string | number = string> {
@@ -49,6 +60,6 @@ export interface ShowSheetParams<T extends string | number = string> {
 }
 
 export interface SheetRef {
-  show: (props?: {disablePanGestureHandler?: boolean; blur?: boolean}) => void;
+  show: (props?: SheetShowOptions) => void;
   hide: () => void;
 }

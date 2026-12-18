@@ -4,6 +4,9 @@ export type {SheetLibraryAPI} from './factory';
 
 // Core components
 export {default as Sheet} from './Sheet';
+export {default as SheetDragHandle} from './SheetDragHandle';
+export type {SheetDragHandleProps} from './SheetDragHandle';
+export {useSheetInsets} from './useSheetInsets';
 export {
   default as SheetHandler,
   SheetHandlerRef,
@@ -17,6 +20,7 @@ export {showSheet, hideSheet, getCurrentSheet} from './helpers';
 // Types
 export type {
   SheetConfig,
+  SheetShowOptions,
   CurrentSheetState,
   SheetHandlerRefType,
   SheetShowListener,
