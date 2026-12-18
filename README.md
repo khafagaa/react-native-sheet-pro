@@ -380,6 +380,9 @@ The `sheetEnums` prop enables validation that helps catch configuration errors e
 | `sheetEnums`         | `Record<string, T>`      | ✅       | Your enum object. Used to validate `sheetComponents` and surface missing/wrong types. |
 | `sheetComponents`    | `Record<T, Component>`   | ✅       | Mapping of enum to components                                                         |
 | `defaultSheetConfig` | `Record<T, SheetConfig>` | ❌       | Default config per sheet                                                              |
+| `animated`           | `boolean`                | ❌       | Slide every sheet in and out (default: false)                                         |
+| `openDuration`       | `number`                 | ❌       | Slide-in time of every sheet in ms (default: 400)                                     |
+| `closeDuration`      | `number`                 | ❌       | Slide-out time of every sheet in ms (default: 300)                                    |
 | `storageHelper`      | `{getBoolean, set}`      | ❌       | Storage for pause functionality                                                       |
 | `pauseStorageKey`    | `string`                 | ❌       | Storage key (default: 'PAUSE_ALL_SHEETS')                                             |
 
@@ -390,6 +393,8 @@ The `sheetEnums` prop enables validation that helps catch configuration errors e
   disablePan?: boolean;  // Disable swipe-to-close (default: false)
   blur?: boolean;        // Use blur backdrop (default: false)
   animated?: boolean;    // Slide in and out (default: false)
+  openDuration?: number;   // Slide-in time in ms (default: 400)
+  closeDuration?: number;  // Slide-out time in ms (default: 300)
   avoidKeyboard?: boolean; // Lift the content above the keyboard (default: false)
 }
 ```
@@ -413,6 +418,40 @@ const FormSheet = () => (
     </View>
   </View>
 );
+```
+
+### Animation Speed
+
+The speeds apply to sheets with `animated: true`. Closing by drag follows the finger and keeps its own speed.
+
+**All sheets:** set it on `SheetHandler`. **One sheet:** set it in `defaultSheetConfig`, or in one `showSheet` call.
+
+```tsx
+<SheetHandler
+  ref={SheetHandlerRef}
+  sheetEnums={SheetEnums}
+  sheetComponents={sheetComponents}
+  animated
+  openDuration={400}
+  closeDuration={300}
+  defaultSheetConfig={{
+    [SheetEnums.CONFIRM]: {openDuration: 200},
+    [SheetEnums.ALERT]: {animated: false},
+  }}
+/>;
+
+showSheet({type: SheetEnums.CONFIRM, props: {openDuration: 600}});
+```
+
+The `showSheet` call wins, then `defaultSheetConfig`, then the `SheetHandler` props.
+
+**`Sheet` with a ref, without `SheetHandler`:** pass the speed to `show()`, or call `setSheetDefaults` once at startup for all of them.
+
+```tsx
+import {setSheetDefaults} from '@khafagaa/react-native-sheet-pro';
+
+setSheetDefaults({openDuration: 500, closeDuration: 250});
+sheetRef.current?.show({animated: true, openDuration: 200});
 ```
 
 ### Keyboard and Safe Area
@@ -486,6 +525,7 @@ import {
   Sheet,
   SheetDragHandle,
   useSheetInsets,
+  setSheetDefaults,
 
   // Factory (for advanced usage)
   createSheetLibrary,

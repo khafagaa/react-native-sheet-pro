@@ -5,6 +5,9 @@ export type SheetConfig = {
   blur?: boolean;
   // Slide in and out instead of appearing at once
   animated?: boolean;
+  // Speed of `animated`, in milliseconds (default: setSheetDefaults)
+  openDuration?: number;
+  closeDuration?: number;
   // Lift the content above the keyboard
   avoidKeyboard?: boolean;
 };
@@ -13,6 +16,8 @@ export type SheetShowOptions = {
   disablePanGestureHandler?: boolean;
   blur?: boolean;
   animated?: boolean;
+  openDuration?: number;
+  closeDuration?: number;
   avoidKeyboard?: boolean;
 };
 
@@ -43,6 +48,11 @@ export interface SheetProviderProps<T extends string | number = string> {
 
   // Optional: Default configuration for each sheet type
   defaultSheetConfig?: Partial<Record<T, SheetConfig>>;
+
+  // Optional: animation of every sheet; a sheet's own config wins
+  animated?: boolean;
+  openDuration?: number;
+  closeDuration?: number;
 
   // Optional: Custom storage helper (for pause functionality)
   storageHelper?: {

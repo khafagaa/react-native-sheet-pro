@@ -93,6 +93,9 @@ const SheetHandler = <T extends string | number = string>(
     sheetEnums,
     sheetComponents,
     defaultSheetConfig = {},
+    animated = false,
+    openDuration,
+    closeDuration,
     storageHelper,
     pauseStorageKey = 'PAUSE_ALL_SHEETS',
   } = props;
@@ -170,7 +173,11 @@ const SheetHandler = <T extends string | number = string>(
       blur: isToast ? false : (sheetProps?.blur ?? config?.blur ?? false),
       animated: isToast
         ? false
-        : (sheetProps?.animated ?? config?.animated ?? false),
+        : (sheetProps?.animated ?? config?.animated ?? animated),
+      openDuration:
+        sheetProps?.openDuration ?? config?.openDuration ?? openDuration,
+      closeDuration:
+        sheetProps?.closeDuration ?? config?.closeDuration ?? closeDuration,
       avoidKeyboard: isToast
         ? false
         : (sheetProps?.avoidKeyboard ?? config?.avoidKeyboard ?? false),

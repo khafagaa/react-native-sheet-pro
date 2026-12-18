@@ -13,6 +13,7 @@ import {
   GestureHandlerRootView,
 } from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
   Extrapolate,
   interpolate,
   runOnJS,
@@ -24,12 +25,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import {BlurView} from './optionalDependencies';
 import {SheetDragContext} from './SheetDragHandle';
+import {getSheetDefaults} from './sheetDefaults';
 import {styles} from './styles';
 import {SheetRef} from './types';
 import {useKeyboardOverlap} from './useKeyboardOverlap';
 import {SheetKeyboardContext} from './useSheetInsets';
-
-const SLIDE_DURATION_MS = 250;
 
 type SheetProps = {
   children?: React.ReactNode;
@@ -46,6 +46,7 @@ const Sheet = forwardRef<SheetRef, SheetProps>(({children, onHide}, ref) => {
   // True from show() until the first hide, so onHide runs once per opening
   const isOpen = useRef(false);
   const animated = useRef(false);
+  const closeDuration = useRef(0);
   const [avoidKeyboard, setAvoidKeyboard] = useState(false);
   const [layoutHeight, setLayoutHeight] = useState(height);
   const keyboardOverlap = useKeyboardOverlap(
@@ -92,7 +93,7 @@ const Sheet = forwardRef<SheetRef, SheetProps>(({children, onHide}, ref) => {
     isClosing.value = true;
     translateY.value = withTiming(
       snapClosed.value,
-      {duration: SLIDE_DURATION_MS},
+      {duration: closeDuration.current},
       finished => {
         'worklet';
         if (finished) {
@@ -203,6 +204,8 @@ const Sheet = forwardRef<SheetRef, SheetProps>(({children, onHide}, ref) => {
 
         setAvoidKeyboard(!!props?.avoidKeyboard);
         animated.current = !!props?.animated;
+        const defaults = getSheetDefaults();
+        closeDuration.current = props?.closeDuration ?? defaults.closeDuration;
 
         const slideIn = animated.current && !isOpen.current;
         isClosing.value = false;
@@ -212,7 +215,11 @@ const Sheet = forwardRef<SheetRef, SheetProps>(({children, onHide}, ref) => {
           translateY.value = snapClosed.value;
           translateY.value = withDelay(
             50,
-            withTiming(snapOpen.value, {duration: SLIDE_DURATION_MS}),
+            withTiming(snapOpen.value, {
+              duration: props?.openDuration ?? defaults.openDuration,
+              // Fast start, soft landing
+              easing: Easing.out(Easing.cubic),
+            }),
           );
         } else {
           translateY.value = snapOpen.value;

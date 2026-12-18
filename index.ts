@@ -7,6 +7,8 @@ export {default as Sheet} from './Sheet';
 export {default as SheetDragHandle} from './SheetDragHandle';
 export type {SheetDragHandleProps} from './SheetDragHandle';
 export {useSheetInsets} from './useSheetInsets';
+export {setSheetDefaults} from './sheetDefaults';
+export type {SheetDefaults} from './sheetDefaults';
 export {
   default as SheetHandler,
   SheetHandlerRef,
