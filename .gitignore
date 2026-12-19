@@ -21,3 +21,6 @@ __tests__/
 *.test.tsx
 *.spec.ts
 *.spec.tsx
+
+# Local test app (link to ~/Application/sheet-pro-playground)
+playground
