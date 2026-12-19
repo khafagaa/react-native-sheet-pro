@@ -422,7 +422,7 @@ const FormSheet = () => (
 
 ### Animation Speed
 
-The speeds apply to sheets with `animated: true`. Closing by drag follows the finger and keeps its own speed.
+The speeds apply to sheets with `animated: true`. Opening starts fast and lands softly; closing is the reverse. Closing by drag carries on at the finger's speed instead (150–300 ms). A drag closes the sheet after 150 px, or sooner with a quick flick.
 
 **All sheets:** set it on `SheetHandler`. **One sheet:** set it in `defaultSheetConfig`, or in one `showSheet` call.
 

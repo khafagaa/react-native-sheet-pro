@@ -31,6 +31,10 @@ import {SheetRef} from './types';
 import {useKeyboardOverlap} from './useKeyboardOverlap';
 import {SheetKeyboardContext} from './useSheetInsets';
 
+// A drag closes the sheet past this distance, or when released faster than this
+const CLOSE_DISTANCE = 150;
+const CLOSE_VELOCITY = 800;
+
 type SheetProps = {
   children?: React.ReactNode;
   onHide?: () => void;
@@ -45,6 +49,8 @@ const Sheet = forwardRef<SheetRef, SheetProps>(({children, onHide}, ref) => {
   const [handleCount, setHandleCount] = useState(0);
   // True from show() until the first hide, so onHide runs once per opening
   const isOpen = useRef(false);
+  // True while hide() slides the sheet out, so a second tap cannot restart it
+  const isHiding = useRef(false);
   const animated = useRef(false);
   const closeDuration = useRef(0);
   const [avoidKeyboard, setAvoidKeyboard] = useState(false);
@@ -65,18 +71,19 @@ const Sheet = forwardRef<SheetRef, SheetProps>(({children, onHide}, ref) => {
   //* Snap points configuration as shared values
   const snapClosed = useSharedValue(height);
   const snapOpen = useSharedValue(0);
-  const snapThreshold = useSharedValue(height * 0.3);
+  const snapThreshold = useSharedValue(Math.min(height * 0.3, CLOSE_DISTANCE));
 
   // Follow rotation and window resizing
   useEffect(() => {
     snapClosed.value = height;
-    snapThreshold.value = height * 0.3;
+    snapThreshold.value = Math.min(height * 0.3, CLOSE_DISTANCE);
   }, [height, snapClosed, snapThreshold]);
 
   //* Stable callback functions
   const hideSheet = useCallback(() => {
     if (!isOpen.current) return;
     isOpen.current = false;
+    isHiding.current = false;
     // eslint-disable-next-line react-compiler/react-compiler
     contentOpacity.value = 0;
     setShowBlur(false);
@@ -85,15 +92,18 @@ const Sheet = forwardRef<SheetRef, SheetProps>(({children, onHide}, ref) => {
   }, [onHide, contentOpacity]);
 
   const closeModal = useCallback(() => {
-    if (!isOpen.current) return;
+    if (!isOpen.current || isHiding.current) return;
     if (!animated.current) {
       hideSheet();
       return;
     }
+    isHiding.current = true;
     isClosing.value = true;
     translateY.value = withTiming(
       snapClosed.value,
-      {duration: closeDuration.current},
+      // Mirrors the opening. The slide covers the whole screen, so a slow start
+      // keeps a short sheet in view for most of it.
+      {duration: closeDuration.current, easing: Easing.in(Easing.cubic)},
       finished => {
         'worklet';
         if (finished) {
@@ -141,12 +151,18 @@ const Sheet = forwardRef<SheetRef, SheetProps>(({children, onHide}, ref) => {
 
         const {velocityY} = event;
         const finalPosition = translateY.value + velocityY * 0.1;
-        if (finalPosition > snapThreshold.value || velocityY > 300) {
-          // Use withTiming for fast, predictable close animation
+        if (finalPosition > snapThreshold.value || velocityY > CLOSE_VELOCITY) {
+          // Carry on at the finger's speed: this curve starts at
+          // 2 * distance / duration
+          const distance = snapClosed.value - translateY.value;
+          const duration =
+            velocityY > 0
+              ? Math.min(Math.max((2000 * distance) / velocityY, 150), 300)
+              : 300;
           isClosing.value = true;
           translateY.value = withTiming(
             snapClosed.value,
-            {duration: 200},
+            {duration, easing: Easing.out(Easing.quad)},
             finished => {
               'worklet';
               if (finished) {
@@ -209,6 +225,7 @@ const Sheet = forwardRef<SheetRef, SheetProps>(({children, onHide}, ref) => {
 
         const slideIn = animated.current && !isOpen.current;
         isClosing.value = false;
+        isHiding.current = false;
         isOpen.current = true;
         if (slideIn) {
           // Start off-screen; the delay lets the modal mount first
