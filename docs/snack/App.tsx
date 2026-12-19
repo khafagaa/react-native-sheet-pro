@@ -222,7 +222,7 @@ const s = StyleSheet.create({
   cardBody: { flex: 1, gap: 2 },
   cardTitle: { fontSize: 17, fontWeight: '600', color: '#111' },
   cardCode: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#5F6368',
     fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
   },
