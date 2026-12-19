@@ -5,7 +5,7 @@ export type SheetDefaults = {
   closeDuration: number;
 };
 
-const defaults: SheetDefaults = {openDuration: 400, closeDuration: 300};
+const defaults: SheetDefaults = {openDuration: 350, closeDuration: 300};
 
 export const getSheetDefaults = (): Readonly<SheetDefaults> => defaults;
 

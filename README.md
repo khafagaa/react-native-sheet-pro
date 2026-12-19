@@ -381,7 +381,7 @@ The `sheetEnums` prop enables validation that helps catch configuration errors e
 | `sheetComponents`    | `Record<T, Component>`   | ✅       | Mapping of enum to components                                                         |
 | `defaultSheetConfig` | `Record<T, SheetConfig>` | ❌       | Default config per sheet                                                              |
 | `animated`           | `boolean`                | ❌       | Slide every sheet in and out (default: false)                                         |
-| `openDuration`       | `number`                 | ❌       | Slide-in time of every sheet in ms (default: 400)                                     |
+| `openDuration`       | `number`                 | ❌       | Slide-in time of every sheet in ms (default: 350)                                     |
 | `closeDuration`      | `number`                 | ❌       | Slide-out time of every sheet in ms (default: 300)                                    |
 | `storageHelper`      | `{getBoolean, set}`      | ❌       | Storage for pause functionality                                                       |
 | `pauseStorageKey`    | `string`                 | ❌       | Storage key (default: 'PAUSE_ALL_SHEETS')                                             |
@@ -393,7 +393,7 @@ The `sheetEnums` prop enables validation that helps catch configuration errors e
   disablePan?: boolean;  // Disable swipe-to-close (default: false)
   blur?: boolean;        // Use blur backdrop (default: false)
   animated?: boolean;    // Slide in and out (default: false)
-  openDuration?: number;   // Slide-in time in ms (default: 400)
+  openDuration?: number;   // Slide-in time in ms (default: 350)
   closeDuration?: number;  // Slide-out time in ms (default: 300)
   avoidKeyboard?: boolean; // Lift the content above the keyboard (default: false)
 }
@@ -432,7 +432,7 @@ The speeds apply to sheets with `animated: true`. Closing by drag follows the fi
   sheetEnums={SheetEnums}
   sheetComponents={sheetComponents}
   animated
-  openDuration={400}
+  openDuration={350}
   closeDuration={300}
   defaultSheetConfig={{
     [SheetEnums.CONFIRM]: {openDuration: 200},
