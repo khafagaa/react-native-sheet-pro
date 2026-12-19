@@ -90,11 +90,15 @@ const App = () => {
     <GestureHandlerRootView style={s.root}>
       <SafeAreaProvider>
         <SafeAreaView style={s.root}>
-          <ScrollView contentContainerStyle={s.content}>
+          {/* Outside the ScrollView, so it stays in view */}
+          <View style={s.top}>
             <Text style={s.heading}>Sheet playground</Text>
             <View style={s.banner}>
+              <Text style={s.bannerLabel}>Live from the sheet listeners</Text>
               <Text style={s.bannerText}>{event}</Text>
             </View>
+          </View>
+          <ScrollView contentContainerStyle={s.content}>
             <View style={s.tabs}>
               {(['Sheets', 'Props'] as const).map(name => (
                 <Pressable
@@ -178,9 +182,11 @@ export default App;
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F2F2F7' },
-  content: { padding: 16, gap: 12 },
+  content: { padding: 16, paddingTop: 0, gap: 12 },
   heading: { fontSize: 28, fontWeight: '700', color: '#111' },
+  top: { padding: 16, paddingBottom: 12, gap: 12 },
   banner: { backgroundColor: '#111', borderRadius: 12, padding: 12 },
+  bannerLabel: { fontSize: 13, color: '#7FE0C4', textAlign: 'center' },
   bannerText: { fontSize: 16, color: 'white', textAlign: 'center' },
   activeTab: { backgroundColor: '#0A7' },
   activeTabText: { color: 'white', fontWeight: '600' },
