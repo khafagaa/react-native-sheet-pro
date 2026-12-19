@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -60,9 +61,34 @@ const Row = ({ title, onPress }: { title: string; onPress: () => void }) => (
   </Pressable>
 );
 
+type SheetEvent = { listener: string; openSheet: string | null };
+
+// Shows what the two listeners reported last
+const ListenerCard = ({ event }: { event: SheetEvent | null }) => {
+  const openSheet = event?.openSheet;
+  return (
+    <View style={[s.card, openSheet ? s.cardOpen : null]}>
+      <View style={[s.dot, openSheet ? s.dotOpen : null]} />
+      <View style={s.cardBody}>
+        <Text style={s.cardTitle}>
+          {openSheet ? `${openSheet} sheet` : 'No sheet open'}
+        </Text>
+        <Text style={s.cardCode} numberOfLines={1} adjustsFontSizeToFit>
+          {event ? `${event.listener}()` : 'Waiting for a listener…'}
+        </Text>
+      </View>
+      <View style={[s.badge, openSheet ? s.badgeOpen : null]}>
+        <Text style={[s.badgeText, openSheet ? s.badgeTextOpen : null]}>
+          {openSheet ? 'OPEN' : 'CLOSED'}
+        </Text>
+      </View>
+    </View>
+  );
+};
+
 const App = () => {
   const [tab, setTab] = useState<'Sheets' | 'Props'>('Sheets');
-  const [event, setEvent] = useState('No sheet is open');
+  const [event, setEvent] = useState<SheetEvent | null>(null);
   const [animated, setAnimated] = useState(true);
   // The library's defaults
   const [openDuration, setOpenDuration] = useState(350);
@@ -74,11 +100,11 @@ const App = () => {
   // The listeners hear every sheet, wherever it was opened from
   useEffect(() => {
     const offShow = registerSheetShowListener(({ type }) =>
-      setEvent(`Current open sheet: ${type}`),
+      setEvent({ listener: 'registerSheetShowListener', openSheet: type }),
     );
     const offHide = registerSheetHideListener(() => {
       setLocked(false);
-      setEvent('Sheet closed');
+      setEvent({ listener: 'registerSheetHideListener', openSheet: null });
     });
     return () => {
       offShow();
@@ -93,10 +119,7 @@ const App = () => {
           {/* Outside the ScrollView, so it stays in view */}
           <View style={s.top}>
             <Text style={s.heading}>Sheet playground</Text>
-            <View style={s.banner}>
-              <Text style={s.bannerLabel}>Live from the sheet listeners</Text>
-              <Text style={s.bannerText}>{event}</Text>
-            </View>
+            <ListenerCard event={event} />
           </View>
           <ScrollView contentContainerStyle={s.content}>
             <View style={s.tabs}>
@@ -185,9 +208,35 @@ const s = StyleSheet.create({
   content: { padding: 16, paddingTop: 0, gap: 12 },
   heading: { fontSize: 28, fontWeight: '700', color: '#111' },
   top: { padding: 16, paddingBottom: 12, gap: 12 },
-  banner: { backgroundColor: '#111', borderRadius: 12, padding: 12 },
-  bannerLabel: { fontSize: 13, color: '#7FE0C4', textAlign: 'center' },
-  bannerText: { fontSize: 16, color: 'white', textAlign: 'center' },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E1E1E8',
+    backgroundColor: 'white',
+  },
+  cardOpen: { borderColor: '#0A7', backgroundColor: '#E6F8F2' },
+  cardBody: { flex: 1, gap: 2 },
+  cardTitle: { fontSize: 17, fontWeight: '600', color: '#111' },
+  cardCode: {
+    fontSize: 12,
+    color: '#5F6368',
+    fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+  },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#B4B4BC' },
+  dotOpen: { backgroundColor: '#0A7' },
+  badge: {
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    backgroundColor: '#ECECF1',
+  },
+  badgeOpen: { backgroundColor: '#007A55' },
+  badgeText: { fontSize: 12, fontWeight: '700', color: '#5F6368' },
+  badgeTextOpen: { color: 'white' },
   activeTab: { backgroundColor: '#0A7' },
   activeTabText: { color: 'white', fontWeight: '600' },
   option: {

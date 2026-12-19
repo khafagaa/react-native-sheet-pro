@@ -101,7 +101,7 @@ const ITEMS: Item[] = [
   {
     name: 'registerSheetShowListener / HideListener',
     about:
-      'Runs your code when any sheet opens or closes. Watch the black bar at the top of the screen.',
+      'Runs your code when any sheet opens or closes. Watch the card at the top of the screen.',
     tries: [
       { label: 'Open the short sheet', run: open(Sheets.Short) },
       { label: 'Open the form sheet', run: open(Sheets.Form) },
